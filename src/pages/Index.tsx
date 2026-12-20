@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import OperationsOverview from "@/components/OperationsOverview";
+import RecentActivities from "@/components/RecentActivities";
 import TrainSchematic from "@/components/TrainSchematic";
 import { Card } from "@/components/ui/card";
 import { sections } from "@/sections";
@@ -20,6 +21,7 @@ export default function Index() {
       </section>
 
       <OperationsOverview />
+      <RecentActivities />
 
       <section aria-labelledby="agendy" className="mt-7 sm:mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Plus } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import AgendaTable, { Status } from '@/components/AgendaTable';
 import ConsistDetails from '@/components/ConsistDetails';
 import ConsistEditor from '@/components/ConsistEditor';
 import ConsistPushSettings from '@/components/ConsistPushSettings';
-import ConsistSignIn from '@/components/ConsistSignIn';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { consistApi, ConsistError, displayDay, displayTime, type Change, type History } from '@/lib/consist-api';
-import { consistAuth } from '@/lib/consist-auth';
 import { consistSection } from '@/sections';
 
 export default function ConsistChanges() {
@@ -52,24 +50,13 @@ export default function ConsistChanges() {
     finally { setBusy(false); }
   }
 
-  async function signOut() {
-    setBusy(true);
-    try {
-      const result = await consistAuth.signOut({});
-      if (result.error) throw new Error();
-      setHistory(undefined); setEditing(false); setError(''); setNotice(''); setAccess(401);
-    } catch { setError('Odhlášení se nezdařilo.'); }
-    finally { setBusy(false); }
-  }
-
   return <div className="space-y-5">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-primary"><ClipboardList aria-hidden="true" className="size-4" /> Provozní evidence</p><h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[34px]">{consistSection.title}</h1><p className="mt-1 text-sm text-muted-foreground">{consistSection.description}</p></div>
-      {history && <div className="rounded-xl border bg-card px-4 py-2 text-sm"><strong className="text-primary">{history.name}</strong><span className="ml-2 text-muted-foreground">{history.dispatcher ? 'Dispečer' : 'Zaměstnanec'}</span><Button variant="ghost" size="sm" disabled={busy} onClick={() => void signOut()}>Odhlásit se</Button></div>}
     </header>
     {access === 0 && <p role="status" className="text-sm text-muted-foreground">Načítání evidence…</p>}
-    {access === 401 && <ConsistSignIn onSignedIn={() => void refresh()} />}
-    {access === 403 && <Card className="space-y-3 rounded-xl p-5 shadow-none"><h2 className="text-lg font-bold">Přístup nebyl přidělen</h2><p className="text-sm text-muted-foreground">Tento účet nemá přístup k evidenci. O přidělení požádejte správce.</p><Button variant="outline" disabled={busy} onClick={() => void signOut()}>Odhlásit se</Button></Card>}
+    {access === 401 && <Button asChild><Link to="/auth/prihlaseni" state={{ next: `/zmeny-souprav${params.size ? `?${params}` : ""}` }}>Přejít k přihlášení</Link></Button>}
+    {access === 403 && <Card className="space-y-3 rounded-xl p-5 shadow-none"><h2 className="text-lg font-bold">Přístup nebyl přidělen</h2><p className="text-sm text-muted-foreground">Tento účet nemá přístup k evidenci. O přidělení požádejte správce.</p></Card>}
     {access !== 0 && ![200,401,403].includes(access) && <Card className="space-y-3 rounded-xl p-5 shadow-none"><p role="alert">Evidence je momentálně nedostupná.</p><Button variant="outline" onClick={() => void refresh()}>Zkusit znovu</Button></Card>}
     {error && <p role="alert" className="rounded-lg border bg-card px-4 py-3 text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="rounded-lg border bg-accent px-4 py-3 text-sm font-semibold text-primary">{notice}</p>}

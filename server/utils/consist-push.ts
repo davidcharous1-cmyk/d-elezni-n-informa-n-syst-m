@@ -34,7 +34,7 @@ export async function sendConsistPush(id: string) {
   if (!pushKey) return;
   const jobs = await sql`UPDATE consist_dispatch j SET state='sending', attempted_at=now() FROM consist_devices d, consist_changes c
     WHERE j.change_id=${id} AND j.state='queued' AND d.id=j.device_id AND c.id=j.change_id
-    RETURNING d.id AS device_id,d.enabled,d.encrypted_subscription,c.train_no,c.priority,c.is_update`;
+    RETURNING d.id AS device_id,(d.enabled AND EXISTS(SELECT 1 FROM employee_access e WHERE e.auth_id::text=d.user_id AND e.status='approved')) AS enabled,d.encrypted_subscription,c.train_no,c.priority,c.is_update`;
   await Promise.all(jobs.map(async (job) => {
     let state = 'skipped';
     if (job.enabled) {

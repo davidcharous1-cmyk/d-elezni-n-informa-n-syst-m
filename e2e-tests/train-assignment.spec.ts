@@ -8,6 +8,8 @@ test("Assign a newly registered railway line and a vehicle to a train", async ({
   const lineName = "Zkušební odpolední linka";
   const vehicleCode = "DEMO-L01";
 
+  // This regression covers the local demonstration registry; employee authentication is tested separately against Neon.
+  await page.route('**/api/employees/session', (route) => route.fulfill({ json: { id: '100001', discord: 'e2e-dispecer', requested_function: 'Dispečer', assigned_function: 'Dispečer', status: 'approved' } }));
   await page.goto("/");
   const navigation = page.getByRole("navigation", { name: "Hlavní navigace" });
   await navigation.getByRole("link", { name: "Železniční linky", exact: true }).click();

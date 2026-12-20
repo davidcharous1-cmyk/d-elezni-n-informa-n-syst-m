@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+test('Zaměstnanec získá trvalé ID a bez schválení se do systému nedostane', async ({ page }) => {
+  const settings = await page.request.get('/api/employees/settings');
+  expect(settings.ok()).toBe(true);
+  test.skip((await settings.json()).smsConfigured, 'Registrace v testu nesmí odeslat skutečnou SMS.');
+  const suffix = randomUUID().slice(0, 8);
+  const password = `Zkouska-${suffix}-2026!`;
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Přihlášení zaměstnance' })).toBeVisible();
+  await page.getByRole('link', { name: 'Registrujte se' }).click();
+  await page.getByRole('textbox', { name: 'Discord uživatelské jméno' }).fill(`e2e_${suffix}`);
+  await page.getByRole('textbox', { name: 'Telefonní číslo' }).fill('+420 600 000 000');
+  await page.getByRole('textbox', { name: 'Pracovní e-mail pro obnovu hesla' }).fill(`zamestnanec.${suffix}@example.com`);
+  await page.getByRole('combobox', { name: 'Požadovaná pracovní funkce' }).selectOption('Administrátor');
+  await page.getByLabel('Vlastní heslo', { exact: true }).fill(password);
+  await page.getByLabel('Potvrzení hesla', { exact: true }).fill(password);
+  await page.getByRole('checkbox', { name: /Souhlasím se zpracováním/ }).check();
+  await page.getByRole('button', { name: 'Odeslat registraci' }).click();
+  await expect(page.getByRole('heading', { name: 'Registrace byla přijata' })).toBeVisible({ timeout: 15000 });
+  const id = await page.getByTestId('personal-id').innerText();
+  expect(id).toMatch(/^\d{6,}$/);
+  await page.getByRole('link', { name: 'Přejít k přihlášení' }).click();
+  await expect(page.getByLabel('Osobní ID číslo')).toHaveValue(id);
+  await page.getByLabel('Heslo', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Přihlásit se', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Vaše registrace čeká na schválení administrátorem.', { timeout: 15000 });
+  const result = await page.request.get('/api/employees/session');
+  expect(result.ok()).toBe(true);
+  expect(await result.json()).toMatchObject({ id, requested_function: 'Administrátor', assigned_function: null, status: 'pending' });
+  expect((await page.request.get('/api/employees/directory')).status()).toBe(403);
+  await page.getByRole('button', { name: 'Odhlásit se' }).click();
+  await expect(page.getByLabel('Osobní ID číslo')).toBeVisible();
+  expect((await page.request.get('/api/employees/session')).status()).toBe(401);
+});

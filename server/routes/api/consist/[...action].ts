@@ -21,7 +21,7 @@ export default defineHandler(async (event) => {
   const url = getRequestURL(event);
   const session = await getSessionFromCookie(getRequestHeader(event,'cookie') ?? null, url.protocol === 'http:');
   if (!session) throw createError({ statusCode: 401, message: 'Přihlaste se k železniční evidenci.' });
-  const [member] = await sql`SELECT user_id,display_name,role FROM consist_members WHERE user_id=${session.user.id}`;
+  const [member] = await sql`SELECT m.user_id,e.discord AS display_name,m.role FROM consist_members m JOIN employee_access e ON e.auth_id::text=m.user_id WHERE m.user_id=${session.user.id} AND e.status='approved'`;
   if (!member) throw createError({ statusCode: 403, message: 'Tento účet nemá přidělený přístup k evidenci.' });
   const user = session.user.id;
   const dispatcher = member.role === 'dispatcher';
@@ -40,7 +40,7 @@ export default defineHandler(async (event) => {
        FROM consist_receipts r WHERE r.change_id=c.id AND (${dispatcher} OR r.user_id=${user})) AS recipients
       FROM consist_changes c LEFT JOIN consist_members approval ON approval.user_id=c.approved_by LEFT JOIN consist_members publishing ON publishing.user_id=c.published_by
       WHERE ${dispatcher} OR (c.published_at IS NOT NULL AND EXISTS(SELECT 1 FROM consist_receipts r WHERE r.change_id=c.id AND r.user_id=${user})) ORDER BY c.created_at DESC`;
-    const employees = dispatcher ? await sql`SELECT user_id AS id,display_name AS name FROM consist_members ORDER BY display_name` : [];
+    const employees = dispatcher ? await sql`SELECT m.user_id AS id,e.discord AS name FROM consist_members m JOIN employee_access e ON e.auth_id::text=m.user_id WHERE e.status='approved' ORDER BY e.discord` : [];
     return { changes, employees, user, dispatcher, name: member.display_name, pushKey };
   }
 
@@ -69,7 +69,7 @@ export default defineHandler(async (event) => {
   if (action === 'create') {
     if (!dispatcher) throw createError({ statusCode: 403, message: 'Změny může zadávat pouze dispečer.' });
     const value = parse(draft, input);
-    const selected = await sql`SELECT user_id FROM consist_members WHERE user_id=ANY(${value.recipients}::text[])`;
+    const selected = await sql`SELECT m.user_id FROM consist_members m JOIN employee_access e ON e.auth_id::text=m.user_id WHERE e.status='approved' AND m.user_id=ANY(${value.recipients}::text[])`;
     if (selected.length !== value.recipients.length) throw createError({ statusCode: 400, message: 'Některý z vybraných adresátů už není dostupný.' });
     const [created] = await sql`WITH entry AS (
       INSERT INTO consist_changes(train_no,train_name,service_date,origin,destination,previous,replacement,reason,effective_at,priority,author_id,author_name)

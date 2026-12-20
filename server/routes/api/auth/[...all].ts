@@ -9,6 +9,7 @@ export default defineHandler(async (event) => {
   if (!base) throw createError({ statusCode: 503, message: 'Neon Auth není nakonfigurován.' });
   const url = getRequestURL(event);
   const path = url.pathname.startsWith('/api/auth/') ? url.pathname.slice('/api/auth'.length) : '/';
+  if (!['/get-session','/sign-out','/request-password-reset','/reset-password','/verify-email','/send-verification-email'].includes(path)) throw createError({ statusCode: 404, message: 'Použijte přihlášení osobním ID nebo registrační formulář.' });
   const headers = new Headers();
   for (const [key, value] of Object.entries(getRequestHeaders(event))) {
     if (value && allowed.has(key.toLowerCase())) headers.set(key, value);

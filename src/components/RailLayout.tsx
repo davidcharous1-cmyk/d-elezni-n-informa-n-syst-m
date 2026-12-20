@@ -38,7 +38,7 @@ function RailNavigation({ onNavigate }: { onNavigate?: () => void }) {
 export default function RailLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const current = navGroups.flatMap(({ items }) => [...items]).find(({ path }) => path === (pathname.replace(/\/$/, "") || "/"))?.title ?? "Stránka nenalezena";
+  const current = pathname === '/muj-ucet' ? 'Můj účet' : pathname === '/zamestnanecke-ucty' ? 'Zaměstnanecké účty' : navGroups.flatMap(({ items }) => [...items]).find(({ path }) => path === (pathname.replace(/\/$/, "") || "/"))?.title ?? "Stránka nenalezena";
 
   useEffect(() => {
     document.title = `${current} | ${appName}`;

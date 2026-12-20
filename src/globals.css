@@ -27,6 +27,9 @@
     --rail-panel: 211 66% 95%;
     --rail-line: 211 48% 86%;
     --rail-ink: 208 55% 46%;
+    --rail-header: 211 83% 18%;
+    --rail-nav: 214 66% 16%;
+    --rail-nav-active: 211 76% 34%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;

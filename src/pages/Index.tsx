@@ -1,5 +1,6 @@
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import OperationsOverview from "@/components/OperationsOverview";
 import TrainSchematic from "@/components/TrainSchematic";
 import { Card } from "@/components/ui/card";
 import { sections } from "@/sections";
@@ -7,17 +8,18 @@ import { sections } from "@/sections";
 export default function Index() {
   return (
     <>
-      <h1 className="mb-4 text-[30px] font-extrabold leading-tight tracking-[-0.04em] text-foreground sm:mb-5 sm:text-[34px]">Přehled</h1>
+      <h1 className="mb-4 text-[30px] font-extrabold leading-tight tracking-[-0.04em] text-foreground sm:text-[34px]">Přehled</h1>
       <section aria-labelledby="vitani" className="relative isolate overflow-hidden rounded-xl border border-[hsl(var(--rail-line))] bg-[hsl(var(--rail-panel))]">
         <TrainSchematic />
-        <div className="relative py-6 pl-5 pr-5 sm:py-7 sm:pl-7 md:w-[65%] xl:pl-8">
-          <div className="mb-2.5 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-primary sm:text-[11px]">
+        <div className="relative px-5 py-4 sm:px-6 sm:py-5 md:w-[70%]">
+          <div className="mb-1.5 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-primary sm:text-[11px]">
             <span aria-hidden="true" className="h-0.5 w-4 rounded-full bg-[hsl(var(--rail-ink))]" /> Pracovní prostor
           </div>
-          <h2 id="vitani" className="max-w-[590px] text-[23px] font-extrabold leading-[1.15] tracking-[-0.035em] text-primary sm:text-[29px] xl:text-[32px]">Vítejte v železničním informačním systému</h2>
-          <p className="mt-3 max-w-[400px] text-sm leading-6 text-muted-foreground">Vyberte agendu z hlavní nabídky nebo z přehledu níže.</p>
+          <h2 id="vitani" className="max-w-[620px] text-[20px] font-extrabold leading-tight tracking-[-0.035em] text-primary sm:text-[24px] xl:text-[27px]">Vítejte v železničním informačním systému</h2>
         </div>
       </section>
+
+      <OperationsOverview />
 
       <section aria-labelledby="agendy" className="mt-7 sm:mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -46,11 +48,6 @@ export default function Index() {
           ))}
         </ul>
       </section>
-
-      <div className="mt-6 flex items-start gap-3 rounded-xl border bg-card px-4 py-3.5 text-sm leading-5 text-muted-foreground">
-        <Info aria-hidden="true" className="mt-px size-[18px] shrink-0 text-primary" strokeWidth={1.8} />
-        <p><span className="font-bold text-foreground">O této verzi.</span> Úvodní verze obsahuje přehled agend bez provozních dat.</p>
-      </div>
     </>
   );
 }

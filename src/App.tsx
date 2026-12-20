@@ -1,27 +1,20 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import RailLayout from "./components/RailLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import SectionPage from "./pages/SectionPage";
+import { sections } from "./sections";
 
-const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<RailLayout />}>
+          <Route index element={<Index />} />
+          {sections.map((section) => <Route key={section.path} path={section.path} element={<SectionPage section={section} />} />)}
           <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
-export default App;
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}

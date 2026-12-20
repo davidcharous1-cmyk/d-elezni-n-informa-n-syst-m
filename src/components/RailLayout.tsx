@@ -4,30 +4,33 @@ import { ChevronRight, Menu, TrainFront, X } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import RailHeaderDetails from "@/components/RailHeaderDetails";
 import { Button } from "@/components/ui/button";
-import { appName, overview, sections } from "@/sections";
+import { appName, coreSections, extendedSections, overview, sections } from "@/sections";
+
+const navGroups = [
+  { label: "Hlavní nabídka", items: [overview, ...coreSections] },
+  { label: "Rozšířené moduly", items: extendedSections },
+];
 
 function RailNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <nav aria-label="Hlavní navigace" className="px-3.5 pt-7">
-      <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200/90">Hlavní nabídka</p>
-      <ul className="space-y-1.5">
-        {[overview, ...sections].map(({ title, path, icon: Icon }) => (
-          <li key={path}>
-            <NavLink
-              end
-              to={path}
-              onClick={onNavigate}
-              className={({ isActive }) => `relative flex min-h-[46px] items-center gap-3 rounded-lg border px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 ${isActive ? "border-sky-300/40 bg-[hsl(var(--rail-nav-active))] text-white before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-sky-300" : "border-transparent text-sky-100 hover:bg-white/10 hover:text-white"}`}
-            >
-              {({ isActive }) => <>
-                <Icon aria-hidden="true" className="size-[19px] shrink-0" strokeWidth={1.8} />
-                {title}
-                {isActive && <ChevronRight aria-hidden="true" className="ml-auto size-4 text-sky-100" />}
-              </>}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label="Hlavní navigace" className="space-y-4 px-3.5 pb-4 pt-5">
+      {navGroups.map(({ label, items }) => <div key={label}>
+        <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200/90">{label}</p>
+        <ul className="space-y-0.5">
+          {items.map(({ title, path, icon: Icon }) => (
+            <li key={path}>
+              <NavLink end to={path} onClick={onNavigate}
+                className={({ isActive }) => `relative flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 lg:min-h-10 ${isActive ? "border-sky-300/40 bg-[hsl(var(--rail-nav-active))] text-white before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-sky-300" : "border-transparent text-sky-100 hover:bg-white/10 hover:text-white"}`}>
+                {({ isActive }) => <>
+                  <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.8} />
+                  {title}
+                  {isActive && <ChevronRight aria-hidden="true" className="ml-auto size-4 text-sky-100" />}
+                </>}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>)}
     </nav>
   );
 }

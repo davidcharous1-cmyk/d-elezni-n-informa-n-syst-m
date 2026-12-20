@@ -1,25 +1,43 @@
 import { useState } from "react";
 import AgendaTable, { selectStyle, Status } from "@/components/AgendaTable";
+import TrainAssignmentForm from "@/components/TrainAssignmentForm";
+import { demoAssignments, demoLines, demoVehicles, trainCategories } from "@/demo/modules";
 import { duties, staff, trains } from "@/demo/registry";
 import type { DutyChanges } from "@/demo/records";
 import { useDemoStorage } from "@/demo/storage";
+import { Relation } from "./RailAssetsAgendas";
 
 export function TrainsAgenda() {
-  return <AgendaTable title="Evidence vlakových spojů" rows={trains} empty="Nejsou evidovány žádné spoje." search={(row) => Object.values(row).join(" ")}
-    filters={[
-      { label: "Kategorie", options: ["Expres", "Rychlík", "Osobní vlak"], value: (row) => row.category },
-      { label: "Stav", options: ["Na trase", "Připraven k odjezdu", "Jízda ukončena"], value: (row) => row.status },
-    ]}
-    columns={[
-      { label: "Číslo vlaku", render: (row) => <strong className="whitespace-nowrap text-primary">{row.id}</strong> },
-      { label: "Název", render: (row) => row.name },
-      { label: "Kategorie", render: (row) => row.category },
-      { label: "Výchozí stanice", render: (row) => row.origin },
-      { label: "Cílová stanice", render: (row) => row.destination },
-      { label: "Trasa", render: (row) => <span className="whitespace-nowrap">{row.route}</span> },
-      { label: "Dopravce", render: (row) => row.carrier },
-      { label: "Stav", render: (row) => <Status>{row.status}</Status> },
-    ]} />;
+  const [assignments, save] = useDemoStorage("train-assignments", demoAssignments);
+  const [lines] = useDemoStorage("lines", demoLines);
+  const [vehicles] = useDemoStorage("vehicles", demoVehicles);
+  const lineOf = (id: string) => lines.find((line) => line.id === assignments[id]?.line);
+  const vehicleOf = (id: string) => vehicles.find((vehicle) => vehicle.id === assignments[id]?.vehicle);
+
+  return <>
+    <TrainAssignmentForm assignments={assignments} lines={lines} vehicles={vehicles} save={save} />
+    <AgendaTable title="Evidence vlakových spojů" rows={trains} empty="Nejsou evidovány žádné spoje." search={(row) => [...Object.values(row), lineOf(row.id)?.code, lineOf(row.id)?.name, vehicleOf(row.id)?.code, vehicleOf(row.id)?.name].join(" ")}
+      filters={[
+        { label: "Kategorie", options: trainCategories, value: (row) => row.category },
+        { label: "Stav", options: ["Na trase", "Připraven k odjezdu", "Jízda ukončena"], value: (row) => row.status },
+        { label: "Linka", options: lines.map(({ code }) => code), value: (row) => lineOf(row.id)?.code ?? "" },
+      ]}
+      columns={[
+        { label: "Číslo vlaku", render: (row) => <strong className="whitespace-nowrap text-primary">{row.id}</strong> },
+        { label: "Název", render: (row) => row.name },
+        { label: "Kategorie", render: (row) => row.category },
+        { label: "Výchozí stanice", render: (row) => row.origin },
+        { label: "Cílová stanice", render: (row) => row.destination },
+        { label: "Trasa", render: (row) => <span className="whitespace-nowrap">{row.route}</span> },
+        { label: "Dopravce", render: (row) => row.carrier },
+        { label: "Stav", render: (row) => <Status>{row.status}</Status> },
+        { label: "Linka / vozidlo", render: (row) => {
+          const line = lineOf(row.id);
+          const vehicle = vehicleOf(row.id);
+          return <div className="min-w-[105px]"><div>{line ? <Relation path="/zeleznicni-linky">{line.code}</Relation> : "Bez linky"}</div><div>{vehicle ? <Relation path="/vozidla">{vehicle.code}</Relation> : "Bez vozidla"}</div></div>;
+        } },
+      ]} />
+  </>;
 }
 
 export function StaffAgenda() {

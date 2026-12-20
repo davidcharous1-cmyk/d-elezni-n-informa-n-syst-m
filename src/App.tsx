@@ -1,11 +1,15 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import RailLayout from "./components/RailLayout";
+import AdministrationAgenda from "./pages/AdministrationAgenda";
 import DocumentsAgenda from "./pages/DocumentsAgenda";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import { CommunicationsAgenda, IncidentsAgenda } from "./pages/OperationsAgendas";
+import { LinesAgenda, VehiclesAgenda } from "./pages/RailAssetsAgendas";
 import { DutiesAgenda, StaffAgenda, TrainsAgenda } from "./pages/RegistryAgendas";
 import ReportsAgenda from "./pages/ReportsAgenda";
 import SectionPage from "./pages/SectionPage";
+import StatisticsAgenda from "./pages/StatisticsAgenda";
 import { sections } from "./sections";
 
 const agendas = {
@@ -14,6 +18,12 @@ const agendas = {
   "/obehy": DutiesAgenda,
   "/hlaseni": ReportsAgenda,
   "/dokumenty": DocumentsAgenda,
+  "/zeleznicni-linky": LinesAgenda,
+  "/vozidla": VehiclesAgenda,
+  "/mimoradnosti": IncidentsAgenda,
+  "/komunikace": CommunicationsAgenda,
+  "/statistiky": StatisticsAgenda,
+  "/administrace": AdministrationAgenda,
 };
 
 export default function App() {

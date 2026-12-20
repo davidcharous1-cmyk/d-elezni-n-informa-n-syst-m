@@ -4,11 +4,11 @@ import { ChevronRight, Menu, TrainFront, X } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import RailHeaderDetails from "@/components/RailHeaderDetails";
 import { Button } from "@/components/ui/button";
-import { appName, coreSections, extendedSections, overview, sections } from "@/sections";
+import { appName, consistSection, coreSections, extendedSections, overview } from "@/sections";
 
 const navGroups = [
   { label: "Hlavní nabídka", items: [overview, ...coreSections] },
-  { label: "Rozšířené moduly", items: extendedSections },
+  { label: "Rozšířené moduly", items: [consistSection, ...extendedSections] },
 ];
 
 function RailNavigation({ onNavigate }: { onNavigate?: () => void }) {
@@ -38,7 +38,7 @@ function RailNavigation({ onNavigate }: { onNavigate?: () => void }) {
 export default function RailLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const current = pathname === "/" ? overview.title : sections.find(({ path }) => path === pathname.replace(/\/$/, ""))?.title ?? "Stránka nenalezena";
+  const current = navGroups.flatMap(({ items }) => [...items]).find(({ path }) => path === (pathname.replace(/\/$/, "") || "/"))?.title ?? "Stránka nenalezena";
 
   useEffect(() => {
     document.title = `${current} | ${appName}`;

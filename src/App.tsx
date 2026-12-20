@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import RailLayout from "./components/RailLayout";
 import AdministrationAgenda from "./pages/AdministrationAgenda";
+import ConsistChanges from "./pages/ConsistChanges";
 import DocumentsAgenda from "./pages/DocumentsAgenda";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -36,6 +37,7 @@ export default function App() {
             const Agenda = agendas[section.path];
             return <Route key={section.path} path={section.path} element={<SectionPage section={section}><Agenda /></SectionPage>} />;
           })}
+          <Route path="/zmeny-souprav" element={<ConsistChanges />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

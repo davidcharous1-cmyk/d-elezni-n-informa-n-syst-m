@@ -19,6 +19,7 @@ export const extendedSections = [
   { title: "Administrace", path: "/administrace", icon: ShieldCheck, description: "Demonstrační správa uživatelů, rolí a oprávnění." },
 ] as const;
 
+export const consistSection = { title: "Mimořádné změny souprav", path: "/zmeny-souprav", icon: TramFront, description: "Řazení vozidel, historie změn a potvrzení dotčených zaměstnanců." } as const;
 export const sections = [...coreSections, ...extendedSections];
 export type Section = (typeof sections)[number];
 export const appName = "ČD – Železniční informační systém";

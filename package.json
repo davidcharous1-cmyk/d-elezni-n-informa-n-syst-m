@@ -13,6 +13,10 @@
     "test": "playwright test --config playwright-dyad.config.ts"
   },
   "dependencies": {
+    "@capacitor/android": "7.4.4",
+    "@capacitor/cli": "7.4.4",
+    "@capacitor/core": "7.4.4",
+    "@capacitor/ios": "7.4.4",
     "@hookform/resolvers": "^3.9.0",
     "@neondatabase/auth": "0.7.0-beta",
     "@neondatabase/serverless": "^1.2.2",

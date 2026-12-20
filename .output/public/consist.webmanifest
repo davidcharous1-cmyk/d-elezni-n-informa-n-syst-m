@@ -1,0 +1,12 @@
+{
+  "id": "/zmeny-souprav",
+  "name": "ČD – Železniční informační systém",
+  "short_name": "ČD evidence",
+  "lang": "cs",
+  "start_url": "/zmeny-souprav",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#003b71",
+  "icons": [{ "src": "/zeleznice.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
